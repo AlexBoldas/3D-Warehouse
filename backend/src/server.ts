@@ -8,6 +8,61 @@ const PORT = 3001;
 app.use(cors());
 app.use(express.json());
 
+// Helper function to generate items for a rack
+function generateRackItems(
+  rackId: string,
+  itemStartIndex: number,
+  itemCount: number,
+  seedOffset: number
+): Item[] {
+  const items: Item[] = [];
+  const productNames = [
+    'Product A', 'Product B', 'Product C', 'Product D', 'Product E',
+    'Product F', 'Product G', 'Product H', 'Product I', 'Product J',
+    'Product K', 'Product L', 'Product M', 'Product N', 'Product O',
+    'Product P', 'Product Q', 'Product R', 'Product S', 'Product T'
+  ];
+
+  const rackWidth = 30; // positions along length
+  const rackHeight = 10; // layers
+  const rackDepth = 3; // positions deep
+
+  // Use a seeded random function to ensure consistent distribution
+  let seed = 12345 + seedOffset;
+  const random = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+
+  // Generate items with random grid positions
+  // Position format: "layer.position.depth" (e.g., "3.5.2")
+  const usedPositions = new Set<string>();
+
+  for (let i = 0; i < itemCount; i++) {
+    let layer: number, position: number, depth: number;
+    let positionKey: string;
+
+    // Find an unused position
+    do {
+      layer = Math.floor(random() * rackHeight); // 0-9
+      position = Math.floor(random() * rackWidth); // 0-29
+      depth = Math.floor(random() * rackDepth); // 0-2
+      positionKey = `${layer}.${position}.${depth}`;
+    } while (usedPositions.has(positionKey) && usedPositions.size < rackHeight * rackWidth * rackDepth);
+
+    usedPositions.add(positionKey);
+
+    items.push({
+      id: `${rackId}-item-${String(itemStartIndex + i).padStart(3, '0')}`,
+      name: productNames[(itemStartIndex + i - 1) % productNames.length],
+      quantity: Math.floor(random() * 100) + 10,
+      position: positionKey
+    });
+  }
+
+  return items;
+}
+
 // Mock warehouse data
 const mockWarehouse: Warehouse = {
   id: 'warehouse-001',
@@ -22,55 +77,13 @@ const mockWarehouse: Warehouse = {
       id: 'rack-001',
       position: { x: 25, y: 0, z: 15 },
       dimensions: { width: 30, height: 10, depth: 3 },
-      items: (() => {
-        // Generate about 100 items scattered around the rack
-        const items: Item[] = [];
-        const productNames = [
-          'Product A', 'Product B', 'Product C', 'Product D', 'Product E',
-          'Product F', 'Product G', 'Product H', 'Product I', 'Product J',
-          'Product K', 'Product L', 'Product M', 'Product N', 'Product O',
-          'Product P', 'Product Q', 'Product R', 'Product S', 'Product T'
-        ];
-
-        const rackWidth = 30; // positions along length
-        const rackHeight = 10; // layers
-        const rackDepth = 3; // positions deep
-
-        // Use a seeded random function to ensure consistent distribution
-        let seed = 12345;
-        const random = () => {
-          seed = (seed * 9301 + 49297) % 233280;
-          return seed / 233280;
-        };
-
-        // Generate 100 items with random grid positions
-        // Position format: "layer.position.depth" (e.g., "3.5.2")
-        const usedPositions = new Set<string>();
-
-        for (let i = 1; i <= 100; i++) {
-          let layer: number, position: number, depth: number;
-          let positionKey: string;
-
-          // Find an unused position
-          do {
-            layer = Math.floor(random() * rackHeight); // 0-9
-            position = Math.floor(random() * rackWidth); // 0-29
-            depth = Math.floor(random() * rackDepth); // 0-2
-            positionKey = `${layer}.${position}.${depth}`;
-          } while (usedPositions.has(positionKey) && usedPositions.size < rackHeight * rackWidth * rackDepth);
-
-          usedPositions.add(positionKey);
-
-          items.push({
-            id: `item-${String(i).padStart(3, '0')}`,
-            name: productNames[(i - 1) % productNames.length],
-            quantity: Math.floor(random() * 100) + 10,
-            position: positionKey
-          });
-        }
-
-        return items;
-      })()
+      items: generateRackItems('rack-001', 1, 100, 0)
+    },
+    {
+      id: 'rack-002',
+      position: { x: 25, y: 0, z: 20 },
+      dimensions: { width: 30, height: 10, depth: 3 },
+      items: generateRackItems('rack-002', 101, 100, 1000)
     }
   ],
   aisles: [

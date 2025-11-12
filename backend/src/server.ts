@@ -22,24 +22,55 @@ const mockWarehouse: Warehouse = {
       id: 'rack-001',
       position: { x: 25, y: 0, z: 15 },
       dimensions: { width: 30, height: 10, depth: 3 },
-      items: [
-        // Sample items - not all 900, just a few to show the structure
-        { id: 'item-001', name: 'Product A', quantity: 50 },
-        { id: 'item-002', name: 'Product B', quantity: 30 },
-        { id: 'item-003', name: 'Product C', quantity: 75 },
-        { id: 'item-004', name: 'Product D', quantity: 25 },
-        { id: 'item-005', name: 'Product E', quantity: 100 },
-        { id: 'item-006', name: 'Product F', quantity: 40 },
-        { id: 'item-007', name: 'Product G', quantity: 60 },
-        { id: 'item-008', name: 'Product H', quantity: 80 },
-        { id: 'item-009', name: 'Product I', quantity: 35 },
-        { id: 'item-010', name: 'Product J', quantity: 45 },
-        { id: 'item-011', name: 'Product K', quantity: 90 },
-        { id: 'item-012', name: 'Product L', quantity: 55 },
-        { id: 'item-013', name: 'Product M', quantity: 65 },
-        { id: 'item-014', name: 'Product N', quantity: 55 },
-        { id: 'item-015', name: 'Product O', quantity: 70 }
-      ]
+      items: (() => {
+        // Generate about 100 items scattered around the rack
+        const items: Item[] = [];
+        const productNames = [
+          'Product A', 'Product B', 'Product C', 'Product D', 'Product E',
+          'Product F', 'Product G', 'Product H', 'Product I', 'Product J',
+          'Product K', 'Product L', 'Product M', 'Product N', 'Product O',
+          'Product P', 'Product Q', 'Product R', 'Product S', 'Product T'
+        ];
+
+        const rackWidth = 30; // positions along length
+        const rackHeight = 10; // layers
+        const rackDepth = 3; // positions deep
+
+        // Use a seeded random function to ensure consistent distribution
+        let seed = 12345;
+        const random = () => {
+          seed = (seed * 9301 + 49297) % 233280;
+          return seed / 233280;
+        };
+
+        // Generate 100 items with random grid positions
+        // Position format: "layer.position.depth" (e.g., "3.5.2")
+        const usedPositions = new Set<string>();
+
+        for (let i = 1; i <= 100; i++) {
+          let layer: number, position: number, depth: number;
+          let positionKey: string;
+
+          // Find an unused position
+          do {
+            layer = Math.floor(random() * rackHeight); // 0-9
+            position = Math.floor(random() * rackWidth); // 0-29
+            depth = Math.floor(random() * rackDepth); // 0-2
+            positionKey = `${layer}.${position}.${depth}`;
+          } while (usedPositions.has(positionKey) && usedPositions.size < rackHeight * rackWidth * rackDepth);
+
+          usedPositions.add(positionKey);
+
+          items.push({
+            id: `item-${String(i).padStart(3, '0')}`,
+            name: productNames[(i - 1) % productNames.length],
+            quantity: Math.floor(random() * 100) + 10,
+            position: positionKey
+          });
+        }
+
+        return items;
+      })()
     }
   ],
   aisles: [
@@ -68,7 +99,7 @@ app.get('/api/warehouse/racks/:id', (req: Request<{ id: string }>, res: Response
 });
 
 app.get('/api/warehouse/items', (_req: Request, res: Response<(Item & { rackId: string; rackPosition: Position })[]>) => {
-  const allItems = mockWarehouse.racks.flatMap(rack => 
+  const allItems = mockWarehouse.racks.flatMap(rack =>
     rack.items.map(item => ({
       ...item,
       rackId: rack.id,

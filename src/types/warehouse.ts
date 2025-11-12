@@ -14,6 +14,7 @@ export interface Item {
   id: string;
   name: string;
   quantity: number;
+  position?: string; // Position in format "layer.position.depth" (e.g., "3.5.2" = layer 3, position 5, depth 2)
 }
 
 export interface Rack {

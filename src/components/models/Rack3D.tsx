@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import * as THREE from 'three';
 import type { Rack } from '../../types/warehouse';
+import Pallet3D from './Pallet3D';
 
 interface Rack3DProps {
   rack: Rack;
@@ -10,7 +11,7 @@ export default function Rack3D({ rack }: Rack3DProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const postWidth = 0.05;
   const shelfThickness = 0.02;
-  const numLevels = 4;
+  const numLevels = 10; // 10 layers high
   const levelHeight = rack.dimensions.height / numLevels;
 
   return (
@@ -108,33 +109,37 @@ export default function Rack3D({ rack }: Rack3DProps) {
         );
       })}
       
-      {/* Items visualization - placed on rack levels */}
+      {/* Pallets visualization - placed on rack levels */}
       {rack.items.map((item, index) => {
-        // Calculate how many pallets fit per row based on width (each pallet is ~1 unit wide)
-        const itemsPerRow = Math.floor(rack.dimensions.width);
-        const level = Math.floor(index / itemsPerRow);
-        const col = index % itemsPerRow;
-        const itemWidth = rack.dimensions.width / itemsPerRow - 0.15;
-        const itemHeight = 0.25;
-        const itemDepth = rack.dimensions.depth - 0.15;
-        const levelY = -rack.dimensions.height / 2 + (level + 1) * levelHeight + shelfThickness / 2 + itemHeight / 2;
+        // Rack structure: width (length) = 30, depth (width) = 3, height (layers) = 10
+        // Capacity: 30 (long) * 3 (deep) * 10 (high) = 900 pallets
+        const itemsPerLength = Math.floor(rack.dimensions.width); // 30 pallets along the length
+        const itemsPerDepth = Math.floor(rack.dimensions.depth); // 3 pallets deep (behind each other)
+        const itemsPerLevel = itemsPerLength * itemsPerDepth; // 90 pallets per level
+        
+        const level = Math.floor(index / itemsPerLevel);
+        const positionInLevel = index % itemsPerLevel;
+        const positionAlongLength = positionInLevel % itemsPerLength; // 0-29
+        const positionInDepth = Math.floor(positionInLevel / itemsPerLength); // 0-2 (front, middle, back)
+        
+        // Pallet dimensions: perfect cube (0.7m x 0.7m x 0.7m)
+        const palletSize = 0.7;
+        
+        // Position pallet on shelf level (centered vertically on the pallet)
+        const levelY = -rack.dimensions.height / 2 + (level + 1) * levelHeight + shelfThickness / 2 + palletSize / 2;
+        const xPos = -rack.dimensions.width / 2 + (positionAlongLength + 0.5) * (rack.dimensions.width / itemsPerLength);
+        const zPos = -rack.dimensions.depth / 2 + (positionInDepth + 0.5) * (rack.dimensions.depth / itemsPerDepth);
+        
+        // Generate a random color for each pallet based on item id
+        const randomHue = (item.id.charCodeAt(item.id.length - 1) * 137.508) % 360;
+        const palletColor = `hsl(${randomHue}, 70%, 50%)`;
         
         return (
-          <mesh
+          <Pallet3D
             key={item.id}
-            position={[
-              -rack.dimensions.width / 2 + (col + 0.5) * (rack.dimensions.width / itemsPerRow),
-              levelY,
-              -rack.dimensions.depth / 2 + itemDepth / 2
-            ]}
-          >
-            <boxGeometry args={[itemWidth, itemHeight, itemDepth]} />
-            <meshStandardMaterial
-              color={`hsl(${(index * 30) % 360}, 70%, 60%)`}
-              opacity={0.85}
-              transparent
-            />
-          </mesh>
+            position={[xPos, levelY, zPos]}
+            color={palletColor}
+          />
         );
       })}
       

@@ -21,8 +21,9 @@ const mockWarehouse: Warehouse = {
     {
       id: 'rack-001',
       position: { x: 25, y: 0, z: 15 },
-      dimensions: { width: 9, height: 4, depth: 1.2 },
+      dimensions: { width: 30, height: 10, depth: 3 },
       items: [
+        // Sample items - not all 900, just a few to show the structure
         { id: 'item-001', name: 'Product A', quantity: 50 },
         { id: 'item-002', name: 'Product B', quantity: 30 },
         { id: 'item-003', name: 'Product C', quantity: 75 },
@@ -34,7 +35,10 @@ const mockWarehouse: Warehouse = {
         { id: 'item-009', name: 'Product I', quantity: 35 },
         { id: 'item-010', name: 'Product J', quantity: 45 },
         { id: 'item-011', name: 'Product K', quantity: 90 },
-        { id: 'item-012', name: 'Product L', quantity: 55 }
+        { id: 'item-012', name: 'Product L', quantity: 55 },
+        { id: 'item-013', name: 'Product M', quantity: 65 },
+        { id: 'item-014', name: 'Product N', quantity: 55 },
+        { id: 'item-015', name: 'Product O', quantity: 70 }
       ]
     }
   ],

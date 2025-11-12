@@ -108,9 +108,10 @@ export default function Rack3D({ rack }: Rack3DProps) {
         );
       })}
       
-      {/* Items visualization - placed on rack levels (3 pallets per level) */}
+      {/* Items visualization - placed on rack levels */}
       {rack.items.map((item, index) => {
-        const itemsPerRow = 3; // 3 pallets per rack level
+        // Calculate how many pallets fit per row based on width (each pallet is ~1 unit wide)
+        const itemsPerRow = Math.floor(rack.dimensions.width);
         const level = Math.floor(index / itemsPerRow);
         const col = index % itemsPerRow;
         const itemWidth = rack.dimensions.width / itemsPerRow - 0.15;

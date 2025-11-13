@@ -128,12 +128,73 @@ const mockWarehouse: Warehouse = {
     { id: 'aisle-003', start: { x: 40, y: 0, z: 0 }, end: { x: 40, y: 0, z: 30 }, width: 3 }
   ],
   conveyorBelts: [
+    // Main conveyor belt
     {
-      id: 'conveyor-001',
-      position: { x: 70, y: 0, z: 55 }, // Positioned closer to racks (racks are at x: 50)
+      id: 'conveyor-main',
+      position: { x: 70, y: 0, z: 55 }, // Main conveyor positioned to the side of racks (racks are at x: 50)
       length: 80, // Length along X-axis (perpendicular to racks)
       width: 1.5,
       height: 0.3
+    },
+    // Smaller perpendicular conveyors between racks connecting to main conveyor
+    // Racks are at z: 20, 30, 40, 50, 60, 70, 80, 90
+    // These run along X-axis (no rotation) to connect racks to main conveyor
+    // Extended to almost touch main conveyor at x: 70
+    {
+      id: 'conveyor-001',
+      position: { x: 50, y: 0, z: 25 }, // Between rack-001 (z: 20) and rack-002 (z: 30), moved further in -X direction
+      length: 38, // Extended to almost touch main conveyor
+      width: 1.5,
+      height: 0.3,
+      rotation: 0 // No rotation - runs along X-axis
+    },
+    {
+      id: 'conveyor-002',
+      position: { x: 50, y: 0, z: 35 }, // Between rack-002 (z: 30) and rack-003 (z: 40)
+      length: 38,
+      width: 1.5,
+      height: 0.3,
+      rotation: 0
+    },
+    {
+      id: 'conveyor-003',
+      position: { x: 50, y: 0, z: 45 }, // Between rack-003 (z: 40) and rack-004 (z: 50)
+      length: 38,
+      width: 1.5,
+      height: 0.3,
+      rotation: 0
+    },
+    {
+      id: 'conveyor-004',
+      position: { x: 50, y: 0, z: 55 }, // Between rack-004 (z: 50) and rack-005 (z: 60)
+      length: 38,
+      width: 1.5,
+      height: 0.3,
+      rotation: 0
+    },
+    {
+      id: 'conveyor-005',
+      position: { x: 50, y: 0, z: 65 }, // Between rack-005 (z: 60) and rack-006 (z: 70)
+      length: 38,
+      width: 1.5,
+      height: 0.3,
+      rotation: 0
+    },
+    {
+      id: 'conveyor-006',
+      position: { x: 50, y: 0, z: 75 }, // Between rack-006 (z: 70) and rack-007 (z: 80)
+      length: 38,
+      width: 1.5,
+      height: 0.3,
+      rotation: 0
+    },
+    {
+      id: 'conveyor-007',
+      position: { x: 50, y: 0, z: 85 }, // Between rack-007 (z: 80) and rack-008 (z: 90)
+      length: 38,
+      width: 1.5,
+      height: 0.3,
+      rotation: 0
     }
   ]
 };

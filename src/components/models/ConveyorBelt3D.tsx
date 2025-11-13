@@ -8,6 +8,7 @@ export default function ConveyorBelt3D({ conveyorBelt }: ConveyorBelt3DProps) {
   const width = conveyorBelt.width || 1.5; // Default width
   const height = conveyorBelt.height || 0.3; // Default height
   const length = conveyorBelt.length;
+  const rotation = conveyorBelt.rotation ?? Math.PI / 2; // Default to 90 degrees if not specified
 
   return (
     <group
@@ -16,7 +17,7 @@ export default function ConveyorBelt3D({ conveyorBelt }: ConveyorBelt3DProps) {
         conveyorBelt.position.y + height / 2,
         conveyorBelt.position.z,
       ]}
-      rotation={[0, Math.PI / 2, 0]} // Rotate 90 degrees around Y-axis
+      rotation={[0, rotation, 0]} // Use rotation from backend
     >
       {/* Main conveyor belt surface */}
       <mesh>

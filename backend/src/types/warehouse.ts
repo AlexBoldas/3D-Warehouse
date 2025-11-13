@@ -37,6 +37,7 @@ export interface ConveyorBelt {
   length: number;
   width?: number;
   height?: number;
+  rotation?: number; // Rotation in radians (0 = no rotation, Math.PI/2 = 90 degrees)
 }
 
 export interface Warehouse {

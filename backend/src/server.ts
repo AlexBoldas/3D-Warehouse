@@ -68,22 +68,58 @@ const mockWarehouse: Warehouse = {
   id: 'warehouse-001',
   name: 'Main Distribution Center',
   dimensions: {
-    width: 50,
-    height: 10,
-    depth: 30
+    width: 150,
+    height: 15,
+    depth: 120
   },
   racks: [
     {
       id: 'rack-001',
-      position: { x: 25, y: 0, z: 15 },
+      position: { x: 50, y: 0, z: 20 },
       dimensions: { width: 30, height: 10, depth: 3 },
       items: generateRackItems('rack-001', 1, 100, 0)
     },
     {
       id: 'rack-002',
-      position: { x: 25, y: 0, z: 20 },
+      position: { x: 50, y: 0, z: 30 },
       dimensions: { width: 30, height: 10, depth: 3 },
       items: generateRackItems('rack-002', 101, 100, 1000)
+    },
+    {
+      id: 'rack-003',
+      position: { x: 50, y: 0, z: 40 },
+      dimensions: { width: 30, height: 10, depth: 3 },
+      items: generateRackItems('rack-003', 201, 100, 2000)
+    },
+    {
+      id: 'rack-004',
+      position: { x: 50, y: 0, z: 50 },
+      dimensions: { width: 30, height: 10, depth: 3 },
+      items: generateRackItems('rack-004', 301, 100, 3000)
+    },
+    {
+      id: 'rack-005',
+      position: { x: 50, y: 0, z: 60 },
+      dimensions: { width: 30, height: 10, depth: 3 },
+      items: generateRackItems('rack-005', 401, 100, 4000)
+    },
+    {
+      id: 'rack-006',
+      position: { x: 50, y: 0, z: 70 },
+      dimensions: { width: 30, height: 10, depth: 3 },
+      items: generateRackItems('rack-006', 501, 100, 5000)
+    },
+    {
+      id: 'rack-007',
+      position: { x: 50, y: 0, z: 80 },
+      dimensions: { width: 30, height: 10, depth: 3 },
+      items: generateRackItems('rack-007', 601, 100, 6000)
+    },
+    {
+      id: 'rack-008',
+      position: { x: 50, y: 0, z: 90 },
+      dimensions: { width: 30, height: 10, depth: 3 },
+      items: generateRackItems('rack-008', 701, 100, 7000)
     }
   ],
   aisles: [

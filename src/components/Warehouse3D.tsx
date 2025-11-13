@@ -5,6 +5,7 @@ import type { Warehouse } from '../types/warehouse';
 import Rack3D from './models/Rack3D';
 import WarehouseFloor from './models/WarehouseFloor';
 import WarehouseWalls from './models/WarehouseWalls';
+import ConveyorBelt3D from './models/ConveyorBelt3D';
 
 interface Warehouse3DProps {
   warehouse: Warehouse;
@@ -32,6 +33,10 @@ function WarehouseScene({ warehouse }: Warehouse3DProps) {
       
       {warehouse.racks.map((rack) => (
         <Rack3D key={rack.id} rack={rack} />
+      ))}
+      
+      {warehouse.conveyorBelts?.map((conveyorBelt) => (
+        <ConveyorBelt3D key={conveyorBelt.id} conveyorBelt={conveyorBelt} />
       ))}
       
       <OrbitControls

@@ -31,11 +31,20 @@ export interface Aisle {
   width: number;
 }
 
+export interface ConveyorBelt {
+  id: string;
+  position: Position;
+  length: number;
+  width?: number;
+  height?: number;
+}
+
 export interface Warehouse {
   id: string;
   name: string;
   dimensions: WarehouseDimensions;
   racks: Rack[];
   aisles: Aisle[];
+  conveyorBelts?: ConveyorBelt[];
 }
 

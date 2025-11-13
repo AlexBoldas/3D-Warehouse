@@ -126,6 +126,15 @@ const mockWarehouse: Warehouse = {
     { id: 'aisle-001', start: { x: 0, y: 0, z: 0 }, end: { x: 0, y: 0, z: 30 }, width: 3 },
     { id: 'aisle-002', start: { x: 20, y: 0, z: 0 }, end: { x: 20, y: 0, z: 30 }, width: 3 },
     { id: 'aisle-003', start: { x: 40, y: 0, z: 0 }, end: { x: 40, y: 0, z: 30 }, width: 3 }
+  ],
+  conveyorBelts: [
+    {
+      id: 'conveyor-001',
+      position: { x: 70, y: 0, z: 55 }, // Positioned closer to racks (racks are at x: 50)
+      length: 80, // Length along X-axis (perpendicular to racks)
+      width: 1.5,
+      height: 0.3
+    }
   ]
 };
 

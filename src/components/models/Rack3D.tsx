@@ -1,11 +1,12 @@
-import type { Rack } from "../../types/warehouse";
+import type { Rack, PalletMovement } from "../../types/warehouse";
 import Pallet3D from "./Pallet3D";
 
 interface Rack3DProps {
   rack: Rack;
+  movements?: PalletMovement[];
 }
 
-export default function Rack3D({ rack }: Rack3DProps) {
+export default function Rack3D({ rack, movements = [] }: Rack3DProps) {
   const postWidth = 0.05;
   const shelfThickness = 0.02;
   const numLevels = 10; // 10 layers high
@@ -150,10 +151,18 @@ export default function Rack3D({ rack }: Rack3DProps) {
             -rack.dimensions.depth / 2 +
             (depth + 0.5) * (rack.dimensions.depth / positionsDeep);
 
-          // Generate a random color for each pallet based on item id
-          const randomHue =
-            (item.id.charCodeAt(item.id.length - 1) * 137.508) % 360;
-          const palletColor = `hsl(${randomHue}, 70%, 50%)`;
+          // Check if this pallet has an active movement
+          const activeMovement = movements.find(
+            (movement) => movement.palletId === item.id && (movement.status === 'moving' || movement.status === 'pending')
+          );
+
+          // Hide pallets that are moving (they'll be rendered separately at top level)
+          if (activeMovement) {
+            return null;
+          }
+
+          // Use brown color for stationary pallets
+          const palletColor = '#8b6f47';
 
           return (
             <Pallet3D

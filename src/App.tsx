@@ -1,7 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import Warehouse3D from './components/Warehouse3D'
 import { useAppDispatch, useAppSelector } from './store/hooks'
 import { fetchWarehouse } from './store/warehouseSlice'
+import { warehouseApi } from './services/api'
+import type { PalletMovement } from './types/warehouse'
 import './App.css'
 
 console.log('App.tsx file loaded')
@@ -13,6 +15,9 @@ function App() {
   const { data: warehouse, loading, error } = useAppSelector((state) => state.warehouse)
 
   console.log('App render - loading:', loading, 'error:', error, 'warehouse:', warehouse ? 'exists' : 'null')
+
+  const [movements, setMovements] = useState<PalletMovement[]>([]);
+  const movementsIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     console.log('✅ useEffect hook executed!')
@@ -28,6 +33,29 @@ function App() {
       console.log('⏭️ Skipping fetch - warehouse already exists')
     }
   }, [dispatch, warehouse])
+
+  // Poll for movements every second
+  useEffect(() => {
+    const pollMovements = async () => {
+      try {
+        const movementsData = await warehouseApi.getMovements();
+        setMovements(movementsData);
+      } catch (error) {
+        console.error('Failed to fetch movements:', error);
+      }
+    };
+    
+    // Poll immediately, then every second
+    pollMovements();
+    movementsIntervalRef.current = setInterval(pollMovements, 1000);
+    
+    // Cleanup on unmount
+    return () => {
+      if (movementsIntervalRef.current) {
+        clearInterval(movementsIntervalRef.current);
+      }
+    };
+  }, [])
 
   const handleRetry = () => {
     console.log('🔄 Retry button clicked - dispatching fetchWarehouse')
@@ -112,8 +140,11 @@ function App() {
         <p style={{ margin: '5px 0', fontSize: '0.9rem' }}>
           Racks: {warehouse.racks.length} | Total Items: {warehouse.racks.reduce((sum, rack) => sum + rack.items.length, 0)}
         </p>
+        <p style={{ margin: '5px 0', fontSize: '0.9rem', color: movements.length > 0 ? '#4a9eff' : '#888' }}>
+          Active Movements: {movements.length}
+        </p>
       </div>
-      <Warehouse3D warehouse={warehouse} />
+      <Warehouse3D warehouse={warehouse} movements={movements} />
     </div>
   )
 }

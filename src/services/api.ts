@@ -1,11 +1,11 @@
-import type { Warehouse, Rack, Item, Position } from '../types/warehouse';
+import type { Warehouse, Rack, Item, Position, PalletMovement } from '../types/warehouse';
 
 const API_BASE_URL = 'http://localhost:3001/api';
 
 console.log('api.ts loaded, API_BASE_URL:', API_BASE_URL);
 
 // Re-export types for convenience
-export type { Warehouse, Rack, Item, Position, WarehouseDimensions, Aisle } from '../types/warehouse';
+export type { Warehouse, Rack, Item, Position, WarehouseDimensions, Aisle, PalletMovement } from '../types/warehouse';
 
 export const warehouseApi = {
   getWarehouse: async (): Promise<Warehouse> => {
@@ -51,6 +51,12 @@ export const warehouseApi = {
   getItems: async (): Promise<(Item & { rackId: string; rackPosition: Position })[]> => {
     const response = await fetch(`${API_BASE_URL}/warehouse/items`);
     if (!response.ok) throw new Error('Failed to fetch items');
+    return response.json();
+  },
+  
+  getMovements: async (): Promise<PalletMovement[]> => {
+    const response = await fetch(`${API_BASE_URL}/movements`);
+    if (!response.ok) throw new Error('Failed to fetch movements');
     return response.json();
   },
 };

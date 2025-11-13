@@ -40,6 +40,19 @@ export interface ConveyorBelt {
   rotation?: number; // Rotation in radians (0 = no rotation, Math.PI/2 = 90 degrees)
 }
 
+export interface PalletMovement {
+  id: string;
+  palletId: string; // Item ID that represents the pallet
+  fromRackId: string;
+  fromPosition: string; // Position in format "layer.position.depth"
+  toConveyorId?: string; // ID of the conveyor belt to move to
+  toRackId?: string; // Optional: if moving to another rack
+  toPosition?: string; // Optional: position in format "layer.position.depth"
+  status: 'pending' | 'moving' | 'completed' | 'failed';
+  startTime?: number; // Timestamp when movement started
+  estimatedDuration?: number; // Estimated duration in milliseconds
+}
+
 export interface Warehouse {
   id: string;
   name: string;

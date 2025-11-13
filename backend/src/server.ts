@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
-import type { Warehouse, Rack, Item, Position } from './types/warehouse';
+import type { Warehouse, Rack, Item, Position, PalletMovement } from './types/warehouse';
 
 const app = express();
 const PORT = 3001;
@@ -243,6 +243,118 @@ app.get('/api/warehouse/items/:id', (req: Request<{ id: string }>, res: Response
   res.status(404).json({ error: 'Item not found' });
 });
 
+// Pallet Movements API - movements from racks to conveyors
+let activeMovements: PalletMovement[] = [];
+let movementCounter = 0;
+
+// Generate mock movements from rack to nearest conveyor
+function generateMockMovement(): PalletMovement | null {
+  const racks = mockWarehouse.racks;
+  const conveyorBelts = mockWarehouse.conveyorBelts || [];
+  const smallConveyors = conveyorBelts.filter(cb => cb.id.startsWith('conveyor-') && cb.id !== 'conveyor-main');
+
+  if (smallConveyors.length === 0) {
+    return null; // No conveyors available
+  }
+
+  // Pick a random rack
+  const fromRack = racks[Math.floor(Math.random() * racks.length)];
+
+  if (!fromRack.items.length) {
+    return null; // No items in rack
+  }
+
+  // Pick a random pallet from the rack
+  const pallet = fromRack.items[Math.floor(Math.random() * fromRack.items.length)];
+  const fromPosition = pallet.position || '0.0.0';
+
+  // Find the nearest small conveyor to this rack (based on Z position)
+  const nearestConveyor = smallConveyors.reduce((nearest, conv) => {
+    if (!nearest) return conv;
+    const distNearest = Math.abs(nearest.position.z - fromRack.position.z);
+    const distConv = Math.abs(conv.position.z - fromRack.position.z);
+    return distConv < distNearest ? conv : nearest;
+  }, smallConveyors[0]);
+
+  if (!nearestConveyor) {
+    return null;
+  }
+
+  movementCounter++;
+  return {
+    id: `movement-${String(movementCounter).padStart(3, '0')}`,
+    palletId: pallet.id,
+    fromRackId: fromRack.id,
+    fromPosition,
+    toConveyorId: nearestConveyor.id,
+    status: 'pending',
+    estimatedDuration: 5000 + Math.random() * 5000 // 5-10 seconds
+  };
+}
+
+// Start generating mock movements continuously
+setInterval(() => {
+  if (activeMovements.length < 20) { // Keep max 20 active movements for more visibility
+    const newMovement = generateMockMovement();
+    if (newMovement) {
+      newMovement.status = 'moving';
+      newMovement.startTime = Date.now();
+      activeMovements.push(newMovement);
+
+      // Mark as completed after estimated duration
+      setTimeout(() => {
+        const movement = activeMovements.find(m => m.id === newMovement.id);
+        if (movement) {
+          movement.status = 'completed';
+          // Remove after 1 second
+          setTimeout(() => {
+            activeMovements = activeMovements.filter(m => m.id !== movement.id);
+          }, 1000);
+        }
+      }, newMovement.estimatedDuration);
+    }
+  }
+}, 1000); // Generate new movement every 1 second for continuous activity
+
+// GET all active movements
+app.get('/api/movements', (_req: Request, res: Response<PalletMovement[]>) => {
+  res.json(activeMovements);
+});
+
+// GET movement by ID
+app.get('/api/movements/:id', (req: Request<{ id: string }>, res: Response<PalletMovement | { error: string }>) => {
+  const movement = activeMovements.find(m => m.id === req.params.id);
+  if (movement) {
+    res.json(movement);
+  } else {
+    res.status(404).json({ error: 'Movement not found' });
+  }
+});
+
+// POST create new movement (manual trigger)
+app.post('/api/movements', (req: Request, res: Response<PalletMovement | { error: string }>) => {
+  const { palletId, fromRackId, fromPosition, toConveyorId } = req.body;
+
+  if (!palletId || !fromRackId || !fromPosition || !toConveyorId) {
+    res.status(400).json({ error: 'Missing required fields: palletId, fromRackId, fromPosition, toConveyorId' });
+    return;
+  }
+
+  movementCounter++;
+  const movement: PalletMovement = {
+    id: `movement-${String(movementCounter).padStart(3, '0')}`,
+    palletId,
+    fromRackId,
+    fromPosition,
+    toConveyorId,
+    status: 'pending',
+    estimatedDuration: 5000 + Math.random() * 5000
+  };
+
+  activeMovements.push(movement);
+  res.status(201).json(movement);
+});
+
 app.listen(PORT, () => {
   console.log(`🚀 Backend server running on http://localhost:${PORT}`);
   console.log(`📦 Available endpoints:`);
@@ -251,5 +363,8 @@ app.listen(PORT, () => {
   console.log(`   GET /api/warehouse/racks/:id`);
   console.log(`   GET /api/warehouse/items`);
   console.log(`   GET /api/warehouse/items/:id`);
+  console.log(`   GET /api/movements`);
+  console.log(`   GET /api/movements/:id`);
+  console.log(`   POST /api/movements`);
 });
 

@@ -12,7 +12,7 @@ interface Pallet3DProps {
   onComplete?: () => void;
 }
 
-export default function Pallet3D({ position, color, movement, warehouse, itemId, onComplete }: Pallet3DProps) {
+export default function Pallet3D({ position, color, movement, warehouse, onComplete }: Pallet3DProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const startTimeRef = useRef<number>(movement?.startTime || Date.now());
   const hasCompletedRef = useRef<boolean>(false);

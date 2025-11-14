@@ -49,3 +49,16 @@ export interface Warehouse {
   conveyorBelts?: ConveyorBelt[];
 }
 
+export interface PalletMovement {
+  id: string;
+  palletId: string;
+  fromRackId: string;
+  fromPosition: string;
+  toConveyorId?: string;
+  toRackId?: string;
+  toPosition?: string;
+  status: 'pending' | 'moving' | 'completed' | 'failed';
+  estimatedDuration: number;
+  startTime?: number;
+}
+

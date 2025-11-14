@@ -1,5 +1,3 @@
-import { useRef } from 'react';
-import * as THREE from 'three';
 import type { Rack } from '../../types/warehouse';
 
 interface Rack3DProps {
@@ -7,7 +5,6 @@ interface Rack3DProps {
 }
 
 export default function Rack3D({ rack }: Rack3DProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
   const postWidth = 0.05;
   const shelfThickness = 0.02;
   const numLevels = 4;
@@ -37,7 +34,7 @@ export default function Rack3D({ rack }: Rack3DProps) {
 
       {/* Horizontal shelf levels */}
       {Array.from({ length: numLevels }).map((_, level) => {
-        const yPos = -shelf.dimensions.height / 2 + (level + 1) * levelHeight;
+        const yPos = -rack.dimensions.height / 2 + (level + 1) * levelHeight;
         return (
           <group key={`level-${level}`}>
             {/* Main shelf surface */}
@@ -79,7 +76,7 @@ export default function Rack3D({ rack }: Rack3DProps) {
 
       {/* Side support bars (optional, for extra stability) */}
       {Array.from({ length: numLevels - 1 }).map((_, level) => {
-        const yPos = -shelf.dimensions.height / 2 + (level + 1.5) * levelHeight;
+        const yPos = -rack.dimensions.height / 2 + (level + 1.5) * levelHeight;
         return (
           <group key={`side-support-${level}`}>
             {/* Left side support */}

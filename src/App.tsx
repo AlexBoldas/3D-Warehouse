@@ -120,6 +120,8 @@ function App() {
     return null
   }
 
+  const activeMovementsCount = movements.filter(m => m.status === 'moving' || m.status === 'pending').length;
+
   return (
     <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div style={{
@@ -140,8 +142,8 @@ function App() {
         <p style={{ margin: '5px 0', fontSize: '0.9rem' }}>
           Racks: {warehouse.racks.length} | Total Items: {warehouse.racks.reduce((sum, rack) => sum + rack.items.length, 0)}
         </p>
-        <p style={{ margin: '5px 0', fontSize: '0.9rem', color: movements.length > 0 ? '#4a9eff' : '#888' }}>
-          Active Movements: {movements.length}
+        <p style={{ margin: '5px 0', fontSize: '0.9rem', color: activeMovementsCount > 0 ? '#4a9eff' : '#888' }}>
+          Active Movements: {activeMovementsCount}
         </p>
       </div>
       <Warehouse3D warehouse={warehouse} movements={movements} />

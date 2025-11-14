@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useState, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { Warehouse, PalletMovement } from '../types/warehouse';
@@ -17,11 +17,29 @@ function WarehouseScene({ warehouse, movements = [] }: Warehouse3DProps) {
   const centerX = warehouse.dimensions.width / 2;
   const centerZ = warehouse.dimensions.depth / 2;
   const controlsRef = useRef<any>(null);
+  const [completedMovementIds, setCompletedMovementIds] = useState<Set<string>>(new Set());
   
-  // Get active movements (moving or pending)
-  const activeMovements = useMemo(() => {
-    return movements.filter(m => m.status === 'moving' || m.status === 'pending');
+  // Clean up completed movement IDs that are no longer in the movements array
+  useEffect(() => {
+    const movementIds = new Set(movements.map(m => m.id));
+    setCompletedMovementIds(prev => {
+      const cleaned = new Set<string>();
+      prev.forEach(id => {
+        if (movementIds.has(id)) {
+          cleaned.add(id);
+        }
+      });
+      return cleaned;
+    });
   }, [movements]);
+  
+  // Get active movements (moving or pending), excluding completed ones
+  const activeMovements = useMemo(() => {
+    return movements.filter(m => 
+      (m.status === 'moving' || m.status === 'pending') && 
+      !completedMovementIds.has(m.id)
+    );
+  }, [movements, completedMovementIds]);
   
   // Calculate initial positions for moving pallets
   const movingPallets = useMemo(() => {
@@ -101,6 +119,10 @@ function WarehouseScene({ warehouse, movements = [] }: Warehouse3DProps) {
           movement={movement}
           warehouse={warehouse}
           itemId={itemId}
+          onComplete={() => {
+            // Mark this movement as completed to remove the pallet
+            setCompletedMovementIds(prev => new Set(prev).add(movement.id));
+          }}
         />
       ))}
       

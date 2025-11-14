@@ -92,9 +92,6 @@ function App() {
       }}>
         <h2>Error loading warehouse</h2>
         <p>{error}</p>
-        <p style={{ fontSize: '0.9rem', color: '#888' }}>
-          Make sure the backend server is running on http://localhost:3001
-        </p>
         <button 
           onClick={handleRetry}
           style={{
